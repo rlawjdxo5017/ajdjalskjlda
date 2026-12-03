@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>띄어쓰기 퀴즈</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;color:#202534;background:#f4f6fb}*{box-sizing:border-box}body{margin:0;padding:24px 14px;display:flex;justify-content:center}.app{width:min(720px,100%);background:white;border-radius:22px;padding:clamp(20px,5vw,36px);box-shadow:0 12px 40px #17255414}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}h1{font-size:clamp(24px,5vw,32px);margin:0}.muted{color:#687086}.pill{background:#eef1ff;color:#3949ab;padding:7px 12px;border-radius:99px;font-size:14px}.bar{height:9px;background:#edf0f5;border-radius:99px;overflow:hidden;margin:20px 0}.fill{height:100%;width:0;background:#5968d8;transition:width .2s}.question{background:#f7f8fc;border-radius:16px;padding:28px 18px;text-align:center;margin:22px 0}.prompt{font-size:clamp(25px,6vw,36px);font-weight:750;word-break:keep-all}.hint{font-size:14px;margin-top:10px}.answer{width:100%;padding:16px;border:2px solid #dce1ec;border-radius:12px;font-size:18px;outline:none}.answer:focus{border-color:#5968d8}.feedback{min-height:28px;margin:12px 0;font-weight:650}.correct{color:#16834b}.wrong{color:#c04444}.buttons{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:13px 17px;font-size:15px;font-weight:700;cursor:pointer}.primary{background:#5968d8;color:white;flex:1}.secondary{background:#eef0f6;color:#343b4d}.btn:disabled{opacity:.45;cursor:not-allowed}.stats{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.stat{background:#f7f8fc;padding:10px 14px;border-radius:12px;font-size:14px}.panel{margin-top:24px;border-top:1px solid #edf0f5;padding-top:18px}.panel h2{font-size:17px;margin:0 0 10px}.wrong-list{padding-left:20px;line-height:1.8}.small{font-size:13px}.hidden{display:none!important}
+</style></head>
+<body><main class="app">
+<div class="top"><h1>띄어쓰기 퀴즈</h1><span class="pill" id="mode">전체 문제</span></div>
+<p class="muted">괄호 안의 표현을 보고 올바르게 띄어 써 보세요. 정답은 띄어쓰기까지 정확히 일치해야 합니다.</p>
+<div class="stats"><span class="stat" id="count">문제 0 / 28</span><span class="stat" id="score">정답 0개</span><span class="stat" id="wrongCount">오답 기록 0개</span></div>
+<div class="bar"><div class="fill" id="progress"></div></div>
+<section class="question"><div class="prompt" id="prompt">준비됐나요?</div><div class="hint">괄호 속 뜻에 맞게 띄어 쓴 표현을 입력하세요.</div></section>
+<form id="answerForm"><input class="answer" id="answer" autocomplete="off" placeholder="정답 입력" aria-label="정답 입력"><div class="feedback" id="feedback" aria-live="polite"></div><div class="buttons"><button class="btn primary" id="checkBtn" type="submit">정답 확인</button><button class="btn secondary" id="nextBtn" type="button" disabled>다음 문제</button></div></form>
+<div class="buttons" style="margin-top:14px"><button class="btn secondary" id="retryBtn" type="button">오답만 다시 풀기</button><button class="btn secondary" id="allBtn" type="button">전체 문제 풀기</button><button class="btn secondary" id="resetBtn" type="button">오답 기록 초기화</button></div>
+<section class="panel"><h2>오답 기록</h2><p class="muted small">틀린 문제는 이 브라우저에 저장되어 다음에 다시 풀 수 있어요. 브라우저가 저장을 차단하면 현재 실행 중에만 기록돼요.</p><ol class="wrong-list" id="wrongList"><li class="muted">아직 오답이 없습니다.</li></ol></section>
+</main>
+<script>
+const questions = [
+ {q:'웃을뿐(따름)이다',a:['웃을 뿐(따름)이다']},
+ {q:'노력한만큼(수량,정도)얻는다',a:['노력한 만큼(수량, 정도) 얻는다']},
+ {q:'아는대로(그와 같이)말한다',a:['아는 대로(그와 같이) 말한다']},
+ {q:'동이트는대로(그 즉시)출발한다',a:['동이 트는 대로(그 즉시) 출발한다']},
+ {q:'펜두자루',a:['펜 두 자루']},
+ {q:'금서돈',a:['금 서 돈']},
+ {q:'조기한손',a:['조기 한 손']},
+ {q:'말두필',a:['말 두 필']},
+ {q:'열두시',a:['열두 시']},
+ {q:'이십구분',a:['이십구 분']},
+ {q:'오십초',a:['오십 초']},
+ {q:'삼학년',a:['삼 학년']},
+ {q:'102동304호',a:['102동 304호']},
+ {q:'100원',a:['100원']},
+ {q:'꺼져간다',a:['꺼져 간다/꺼져간다']},
+ {q:'막아낸다',a:['막아 낸다/막아낸다']},
+ {q:'도와드린다',a:['도와 드린다/도와드린다']},
+ {q:'할만하다',a:['할 만하다']},
+ {q:'읽어는보았다',a:['읽어는 보았다']},
+ {q:'공부해보아라',a:['공부해 보아라']},
+ {q:'읽은체를한다',a:['읽은 체를 한다']},
+ {q:'집어넣어둔다',a:['집어넣어 둔다']},
+ {q:'비가올듯도하다',a:['비가 올 듯도 하다']},
+ {q:'오지혜',a:['오지혜']},
+ {q:'이율곡',a:['이율곡']},
+ {q:'오지혜씨',a:['오지혜 씨']},
+ {q:'김구선생',a:['김구 선생']},
+ {q:'충무공이순신장군',a:['충무공 이순신 장군']}
+];
+const KEY='spacingQuizWrong_v1';
+let wrong=loadWrong(), deck=[], index=0, score=0, locked=false, retryMode=false;
+function loadWrong(){try{const data=JSON.parse(localStorage.getItem(KEY)||'{}');return data&&typeof data==='object'&&!Array.isArray(data)?data:{}}catch{return {}}}
+function saveWrong(){try{localStorage.setItem(KEY,JSON.stringify(wrong))}catch(e){/* 브라우저가 저장을 차단해도 퀴즈 진행은 계속 */}renderWrong()}
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5)}
+function start(retry=false){retryMode=retry;const source=retry?questions.filter(x=>wrong[x.q]):questions;deck=shuffle(source);index=0;score=0;locked=false;document.getElementById('mode').textContent=retry?'오답 다시 풀기':'전체 문제';document.getElementById('answer').disabled=false;document.getElementById('checkBtn').disabled=false;render()}
+function render(){const q=deck[index];const prompt=document.getElementById('prompt'), input=document.getElementById('answer');if(!q){prompt.textContent=retryMode?'오답 복습 완료!':'퀴즈 완료!';input.value='';input.disabled=true;document.getElementById('feedback').textContent=`결과: ${score} / ${deck.length}개 정답`;document.getElementById('checkBtn').disabled=true;document.getElementById('nextBtn').disabled=true;document.getElementById('count').textContent=`완료 ${deck.length}문제`;document.getElementById('progress').style.width='100%';updateStats();return}
+ prompt.textContent=q.q;input.value='';input.disabled=false;input.focus();locked=false;document.getElementById('feedback').textContent='';document.getElementById('feedback').className='feedback';document.getElementById('checkBtn').disabled=false;document.getElementById('nextBtn').disabled=true;document.getElementById('count').textContent=`문제 ${index+1} / ${deck.length}`;document.getElementById('progress').style.width=`${index/deck.length*100}%`;updateStats()}
+function updateStats(){document.getElementById('score').textContent=`정답 ${score}개`;document.getElementById('wrongCount').textContent=`오답 기록 ${Object.keys(wrong).length}개`}
+document.getElementById('answerForm').addEventListener('submit',e=>{e.preventDefault();if(locked||!deck[index])return;const q=deck[index], value=document.getElementById('answer').value;const feedback=document.getElementById('feedback');if(value===q.a[0]){score++;delete wrong[q.q];feedback.textContent='정답입니다!';feedback.className='feedback correct'}else{wrong[q.q]={given:value,answers:q.a};feedback.textContent=`오답입니다. 정답: ${q.a[0]} (띄어쓰기와 슬래시까지 그대로 입력해야 해요.)`;feedback.className='feedback wrong'}saveWrong();locked=true;document.getElementById('checkBtn').disabled=true;document.getElementById('nextBtn').disabled=false;updateStats()});
+document.getElementById('nextBtn').addEventListener('click',()=>{if(!locked)return;index++;render()});
+document.getElementById('retryBtn').addEventListener('click',()=>{if(!Object.keys(wrong).length){alert('저장된 오답이 없습니다.');return}start(true)});
+document.getElementById('allBtn').addEventListener('click',()=>start(false));
+document.getElementById('resetBtn').addEventListener('click',()=>{if(confirm('저장된 오답 기록을 모두 지울까요?')){wrong={};saveWrong();updateStats()}});
+function renderWrong(){const list=document.getElementById('wrongList');list.innerHTML='';const entries=Object.entries(wrong);if(!entries.length){list.innerHTML='<li class="muted">아직 오답이 없습니다.</li>';return}for(const [q,v] of entries){const li=document.createElement('li');li.textContent=`${q} — 입력: ${v.given||'(미입력)'} / 정답: ${v.answers.join(' 또는 ')}`;list.appendChild(li)}}
+renderWrong();start(false);
+</script></body></html>
